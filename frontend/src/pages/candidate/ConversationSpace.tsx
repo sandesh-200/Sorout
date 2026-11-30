@@ -57,6 +57,9 @@ export default function ConversationalSpace() {
     }
   };
 
+  // Only block the full page when MediaDevices API is completely absent (very old browsers).
+  // Mic permission denials are caught in startListening without setting isSupported=false,
+  // so users can always fall back to typing their answers.
   if (!isSupported) return <BrowserCompatibilityGate />;
 
   const displayedHistoryMessages = isAiSpeaking ? messages.slice(0, -1) : messages;

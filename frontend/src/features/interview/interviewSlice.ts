@@ -16,6 +16,8 @@ const initialState: InterviewState = {
   assignmentResult: null,
   candidateInterviews: [],
   loading: false,
+  assignLoading: false,
+  candidateLoading: false,
   error: null,
 };
 
@@ -77,14 +79,20 @@ const interviewSlice = createSlice({
       }
     });
 
+    // Fix: assignCandidates fulfilled was missing — loading was stuck true forever
+    builder.addCase(assignCandidates.fulfilled, (state, action) => {
+      state.assignLoading = false;
+      state.assignmentResult = action.payload;
+    });
+
     builder.addCase(getMyInterviews.fulfilled, (state, action) => {
-      state.loading = false;
+      state.candidateLoading = false;
       state.candidateInterviews = action.payload;
     });
 
     //matchers
 
-    //pending
+    // pending — admin operations only
     builder.addMatcher(
       isPending(
         createInterview,
@@ -92,8 +100,6 @@ const interviewSlice = createSlice({
         getInterviewById,
         updateInterview,
         deleteInterview,
-        assignCandidates,
-        getMyInterviews
       ),
       (state) => {
         state.loading = true;
@@ -101,7 +107,19 @@ const interviewSlice = createSlice({
       }
     );
 
-    //rejected
+    // pending — assign (isolated so it doesn't bleed into candidate/admin loading states)
+    builder.addMatcher(isPending(assignCandidates), (state) => {
+      state.assignLoading = true;
+      state.error = null;
+    });
+
+    // pending — candidate fetch (isolated so candidate page shimmer is independent)
+    builder.addMatcher(isPending(getMyInterviews), (state) => {
+      state.candidateLoading = true;
+      state.error = null;
+    });
+
+    // rejected — admin operations
     builder.addMatcher(
       isRejected(
         createInterview,
@@ -109,14 +127,24 @@ const interviewSlice = createSlice({
         getInterviewById,
         updateInterview,
         deleteInterview,
-        assignCandidates,
-        getMyInterviews
       ),
       (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       }
     );
+
+    // rejected — assign
+    builder.addMatcher(isRejected(assignCandidates), (state, action) => {
+      state.assignLoading = false;
+      state.error = action.payload as string;
+    });
+
+    // rejected — candidate
+    builder.addMatcher(isRejected(getMyInterviews), (state, action) => {
+      state.candidateLoading = false;
+      state.error = action.payload as string;
+    });
   },
 })
 

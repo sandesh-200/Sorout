@@ -24,7 +24,9 @@ export interface InterviewState {
   selectedInterview: Interview | null;
   assignmentResult: AssignCandidatesResponse | null;
   candidateInterviews: CandidateInterview[];
-  loading: boolean;
+  loading: boolean;           // admin-side operations (create, getAll, getById, update, delete)
+  assignLoading: boolean;     // isolated for assign action so it doesn't bleed into other UI
+  candidateLoading: boolean;  // isolated for getMyInterviews so candidate page isn't affected by admin ops
   error: string | null;
 }
 

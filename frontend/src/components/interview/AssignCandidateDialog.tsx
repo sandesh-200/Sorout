@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { assignCandidates } from '@/features/interview/interviewThunk';
+import { assignCandidates, getAllInterviews } from '@/features/interview/interviewThunk';
 import { getAvailableCandidates } from '@/features/candidate/candidateThunk';
 import { clearAvailableCandidates } from "@/features/candidate/candidateSlice";
 import type { Interview } from "@/features/interview/interviewTypes";
@@ -35,7 +35,9 @@ export default function AssignCandidateDialog({
   const dispatch = useAppDispatch();
   
   const availableCandidates = useAppSelector((state) => state.candidate.availableCandidates) || [];
-  const isGlobalLoading = useAppSelector((state) => state.interview.loading || state.candidate.loading);
+  const isGlobalLoading = useAppSelector(
+    (state) => state.interview.assignLoading || state.candidate.loading
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -93,6 +95,8 @@ export default function AssignCandidateDialog({
 
     if (assignCandidates.fulfilled.match(result)) {
       toast.success(result.payload.message || `Successfully assigned ${result.payload.assigned_count} candidates.`);
+      // Refetch so the admin table is up-to-date after assignment
+      dispatch(getAllInterviews());
       onOpenChange(false);
     } else {
       toast.error((result.payload as string) ?? "Failed to assign candidates.");
