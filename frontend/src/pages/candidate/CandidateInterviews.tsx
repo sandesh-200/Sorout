@@ -10,12 +10,25 @@ export default function CandidateInterviews() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
 
-  const { candidateInterviews: interviews, loading, error } = useSelector(
+  const { candidateInterviews: interviews, candidateLoading: loading, error } = useSelector(
     (state: RootState) => state.interview
   );
 
   useEffect(() => {
     dispatch(getMyInterviews());
+
+    // Refetch when the user returns to this tab (e.g. after admin assigns them
+    // and they switch back — no manual reload needed)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        dispatch(getMyInterviews());
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [dispatch]);
 
   const handleActionClick = (interview: CandidateInterview) => {
